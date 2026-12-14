@@ -24,6 +24,7 @@
   let mode = "menu";
   let score = 0;
   let keyCount = 0;
+  let lives = 5;
   let soundEnabled = true;
   let audioContext = null;
   let yaw = 0;
@@ -317,7 +318,7 @@
     hero.position.add(move);
     hero.position.x = THREE.MathUtils.clamp(hero.position.x, -8.5, 8.5);
     hero.position.z = THREE.MathUtils.clamp(hero.position.z, -114, 8);
-    const angle = Math.atan2(move.x, move.z);
+    const angle = Math.atan2(move.x, -move.z);
     if (Math.abs(move.x) + Math.abs(move.z) > .001) hero.rotation.y = angle;
     const now = performance.now();
     if (now - lastStepAt > 320) {
@@ -530,6 +531,13 @@
       finishQuestion(true);
     } else {
       playSound("error");
+      lives--;
+      updateHud();
+      if (lives <= 0) {
+        showToast("Жизни закончились!");
+        finishQuestion(false, true);
+        return;
+      }
       if (quizAttempts === 0) {
         quizAttempts = 1;
         $("quizAttempts").textContent = "Попытка 2";
@@ -543,10 +551,14 @@
     }
   }
 
-  function finishQuestion(correct) {
+  function finishQuestion(correct, returnToStart = false) {
     mode = "transition";
     $("quizCheck").classList.add("hidden");
     setTimeout(() => {
+      if (returnToStart) {
+        resetToStart();
+        return;
+      }
       quizIndex++;
       if (quizIndex < quizQuestions.length) {
         mode = "quiz";
@@ -623,6 +635,37 @@
   function updateHud() {
     $("score").textContent = score;
     $("keyCount").textContent = `${keyCount}/5`;
+    $("lives").textContent = lives;
+  }
+
+  function resetToStart() {
+    score = 0;
+    keyCount = 0;
+    lives = 5;
+    activeZone = 0;
+    zoneComplete.fill(false);
+    hero.position.set(0, 0, 4);
+    hero.rotation.set(0, 0, 0);
+    yaw = 0;
+    pitch = -.18;
+    barriers.forEach((barrier) => { barrier.visible = true; });
+    npcs.forEach((npc, index) => {
+      npc.position.set(3.2, 0, data.zones[index].position);
+      npc.rotation.set(0, 0, 0);
+    });
+    Object.keys(keys).forEach((key) => { keys[key] = false; });
+    resetJoystick();
+    updateHud();
+    $("quiz").classList.add("hidden");
+    $("dialogue").classList.add("hidden");
+    $("keyScene").classList.add("hidden");
+    $("final").classList.add("hidden");
+    $("intro").classList.add("hidden");
+    $("hud").classList.add("hidden");
+    $("prompt").classList.add("hidden");
+    $("mobileControls").classList.add("hidden");
+    $("menu").classList.remove("hidden");
+    mode = "menu";
   }
 
   function updatePromptText() {
@@ -709,12 +752,20 @@
     };
   }
 
+  function resetJoystick() {
+    joystickX = 0;
+    joystickY = 0;
+    joystickPointer = null;
+    if ($("joystickKnob")) $("joystickKnob").style.transform = "translate(0, 0)";
+  }
+
   function handleMenuAction(action) {
     if (action === "play") showIntro();
     if (action === "how") {
       $("menu").classList.add("hidden");
       $("how").classList.remove("hidden");
     }
+
     if (action === "sound") toggleSound();
     if (action === "closeHow") {
       $("how").classList.add("hidden");
@@ -805,12 +856,7 @@
     joystickY = dy / maxDistance;
     joystickKnob.style.transform = `translate(${dx}px, ${dy}px)`;
   }
-  function resetJoystick() {
-    joystickX = 0;
-    joystickY = 0;
-    joystickPointer = null;
-    joystickKnob.style.transform = "translate(0, 0)";
-  }
+  joystick.addEventListener("lostpointercapture", resetJoystick);
   joystick.addEventListener("pointerdown", (ev) => {
     if (mode !== "playing") return;
     joystickPointer = ev.pointerId;
@@ -833,6 +879,7 @@
   });
 
   updatePromptText();
+  updateHud();
   createWorld();
   updateCamera();
   animate();
