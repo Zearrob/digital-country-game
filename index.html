@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Цифровая страна: Главный Ключ</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="game">
+    <canvas id="world" aria-label="3D мир игры"></canvas>
+
+    <header id="hud" class="hidden">
+      <div class="hud-pill">⭐ Баллы: <strong id="score">0</strong></div>
+      <div class="hud-pill">🔑 Ключ: <strong id="keyCount">0/5</strong></div>
+      <button id="hudSound" class="icon-button" aria-label="Звук">🔊</button>
+    </header>
+
+    <div id="prompt" class="prompt hidden">Нажми <b>E</b> или кликни, чтобы поговорить</div>
+
+    <section id="menu" class="screen">
+      <div class="panel menu-panel">
+        <div class="logo">🔐</div>
+        <h1>Цифровая страна</h1>
+        <p class="subtitle">Главный Ключ</p>
+        <button class="primary" data-action="play">Играть</button>
+        <button class="secondary" data-action="how">Как играть</button>
+        <button class="secondary" data-action="sound">🔊 Звук вкл.</button>
+      </div>
+    </section>
+
+    <section id="intro" class="screen hidden">
+      <div class="panel story-panel">
+        <div id="introArt" class="story-art">🌍</div>
+        <h2 id="introTitle"></h2>
+        <p id="introText"></p>
+        <div id="introDots" class="dots"></div>
+        <button id="introNext" class="primary">Далее</button>
+      </div>
+    </section>
+
+    <section id="how" class="screen hidden">
+      <div class="panel">
+        <h2>Как играть</h2>
+        <div class="how-grid">
+          <div><b>WASD / стрелки</b><br>Ходить по тропинке</div>
+          <div><b>Мышь</b><br>Удерживать и вести для поворота камеры</div>
+          <div><b>E / клик</b><br>Поговорить с учителем</div>
+        </div>
+        <p>Проходи задания, получай части ключа и не дай Глюку сломать страну!</p>
+        <button class="primary" data-action="closeHow">Понятно</button>
+      </div>
+    </section>
+
+    <section id="dialogue" class="dialogue hidden">
+      <div class="avatar" id="dialogueAvatar">🤖</div>
+      <div class="dialogue-box">
+        <div id="dialogueName" class="dialogue-name"></div>
+        <p id="dialogueText"></p>
+        <button id="dialogueButton" class="primary">Далее</button>
+      </div>
+    </section>
+
+    <section id="quiz" class="screen hidden">
+      <div class="panel quiz-panel">
+        <div class="quiz-top">
+          <div id="quizProgress"></div>
+          <div id="quizAttempts"></div>
+        </div>
+        <h2 id="quizQuestion"></h2>
+        <div id="quizContent"></div>
+        <div id="hint" class="hint hidden"></div>
+        <button id="quizCheck" class="primary hidden">Проверить</button>
+      </div>
+    </section>
+
+    <section id="keyScene" class="screen hidden">
+      <div class="key-card">
+        <div class="key-icon">🔑</div>
+        <h2 id="keyTitle">Часть ключа получена!</h2>
+        <p id="keyText"></p>
+      </div>
+    </section>
+
+    <section id="final" class="screen hidden">
+      <div class="panel final-panel">
+        <div id="finalArt" class="final-art">👾</div>
+        <h2 id="finalTitle">Вирус Глюк</h2>
+        <p id="finalText"></p>
+        <div id="finalStars" class="stars hidden"></div>
+        <div id="finalScore" class="final-score hidden"></div>
+        <button id="finalButton" class="primary">Начать финальную викторину</button>
+      </div>
+    </section>
+
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script src="three.min.js"></script>
+  <script src="data.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
