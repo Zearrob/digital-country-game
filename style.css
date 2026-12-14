@@ -12,7 +12,7 @@ html, body, #game { width: 100%; height: 100%; margin: 0; overflow: hidden; }
 body { font-family: Nunito, Arial, sans-serif; color: var(--ink); background: #8fd4ff; }
 button { font: inherit; }
 
-#world { width: 100%; height: 100%; display: block; cursor: grab; }
+#world { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
 #world.dragging { cursor: grabbing; }
 
 .screen {
@@ -57,6 +57,63 @@ h2 { font-size: clamp(26px, 5vw, 42px); margin: 12px 0; }
   z-index: 11; background: #19324d; color: #fff; padding: 12px 18px;
   border-radius: 14px; font-size: 18px; box-shadow: 0 5px 16px rgba(0,0,0,.25);
 }
+
+.mobile-controls {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 15;
+  display: none;
+  pointer-events: none;
+  padding: 0 max(22px, env(safe-area-inset-right)) max(22px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left));
+}
+.joystick {
+  position: relative;
+  width: 126px;
+  height: 126px;
+  border: 4px solid rgba(255,255,255,.72);
+  border-radius: 50%;
+  background: rgba(25,50,77,.28);
+  box-shadow: inset 0 0 22px rgba(255,255,255,.18), 0 7px 22px rgba(0,0,0,.18);
+  pointer-events: auto;
+  touch-action: none;
+}
+.joystick::before, .joystick::after {
+  content: "";
+  position: absolute;
+  background: rgba(255,255,255,.25);
+  border-radius: 4px;
+}
+.joystick::before { width: 4px; height: 66px; left: 57px; top: 26px; }
+.joystick::after { width: 66px; height: 4px; left: 26px; top: 57px; }
+.joystick-knob {
+  position: absolute;
+  width: 62px;
+  height: 62px;
+  left: 28px;
+  top: 28px;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: linear-gradient(#4c91ff,#1768d9);
+  box-shadow: 0 5px 0 #0d4ca7, 0 8px 16px rgba(0,0,0,.25);
+  transform: translate(0,0);
+  will-change: transform;
+}
+.talk-button {
+  position: absolute;
+  right: max(24px, env(safe-area-inset-right));
+  bottom: max(28px, env(safe-area-inset-bottom));
+  width: 82px;
+  height: 82px;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: linear-gradient(#ffd54f,#f5aa24);
+  color: #19324d;
+  font-size: 38px;
+  box-shadow: 0 7px 0 #b86d10, 0 10px 22px rgba(0,0,0,.24);
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+.talk-button:active { transform: translateY(4px); box-shadow: 0 3px 0 #b86d10; }
 
 .dialogue {
   position: fixed; z-index: 30; left: 18px; right: 18px; bottom: 18px;
@@ -143,4 +200,37 @@ h2 { font-size: clamp(26px, 5vw, 42px); margin: 12px 0; }
   .dialogue-box p { font-size:16px; }
   #hud { top:8px; left:8px; right:8px; }
   .hud-pill { padding:7px 10px; font-size:15px; }
+}
+
+@media (pointer: coarse), (max-width: 650px) {
+  .mobile-controls:not(.hidden) { display: block; }
+  .prompt { bottom: 165px; font-size: 16px; }
+  .dialogue { bottom: max(8px, env(safe-area-inset-bottom)); }
+  .dialogue-box button { min-width: 116px; padding: 13px 16px; }
+}
+
+@media (max-width: 430px) {
+  .panel { border-width: 3px; border-radius: 22px; padding: 17px; }
+  .logo { font-size: 58px; }
+  h1 { font-size: 34px; }
+  h2 { font-size: 27px; }
+  .subtitle { font-size: 18px; margin-bottom: 16px; }
+  .primary, .secondary { padding: 13px 18px; font-size: 18px; }
+  .story-panel p, .final-panel p { font-size: 17px; }
+  .story-art, .final-art { font-size: 72px; }
+  .how-grid { gap: 8px; margin: 14px 0; }
+  .how-grid div { padding: 10px; font-size: 15px; }
+  .quiz-panel { max-height: 94vh; }
+  .answers { gap: 8px; }
+  .answer { min-height: 62px; font-size: 16px; }
+  .dialogue { gap: 7px; }
+  .avatar { flex-basis: 58px; height: 58px; font-size: 33px; border-radius: 18px; }
+  .dialogue-name { font-size: 18px; }
+  .dialogue-box p { font-size: 15px; margin: 6px 0 10px; }
+  .dialogue-box button { min-width: 104px; padding: 11px 14px; font-size: 16px; }
+  .joystick { width: 112px; height: 112px; }
+  .joystick::before { left: 50px; top: 22px; height: 60px; }
+  .joystick::after { left: 22px; top: 50px; width: 60px; }
+  .joystick-knob { width: 56px; height: 56px; left: 24px; top: 24px; }
+  .talk-button { width: 76px; height: 76px; font-size: 34px; }
 }

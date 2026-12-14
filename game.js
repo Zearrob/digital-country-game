@@ -32,6 +32,10 @@
   let dragX = 0;
   let dragY = 0;
   let dragDistance = 0;
+  let joystickX = 0;
+  let joystickY = 0;
+  let joystickPointer = null;
+  let lastStepAt = 0;
   let dialogueDone = null;
   let dialogueLines = [];
   let dialogueIndex = 0;
@@ -291,6 +295,8 @@
     if (keys.KeyS || keys.ArrowDown) forward -= 1;
     if (keys.KeyD || keys.ArrowRight) right += 1;
     if (keys.KeyA || keys.ArrowLeft) right -= 1;
+    forward += -joystickY;
+    right += joystickX;
     if (!forward && !right) return;
 
     const speed = 8.2 * delta;
@@ -313,6 +319,11 @@
     hero.position.z = THREE.MathUtils.clamp(hero.position.z, -114, 8);
     const angle = Math.atan2(move.x, move.z);
     if (Math.abs(move.x) + Math.abs(move.z) > .001) hero.rotation.y = angle;
+    const now = performance.now();
+    if (now - lastStepAt > 320) {
+      playStep();
+      lastStepAt = now;
+    }
   }
 
   function nearNpc() {
@@ -614,6 +625,13 @@
     $("keyCount").textContent = `${keyCount}/5`;
   }
 
+  function updatePromptText() {
+    const mobile = window.matchMedia("(pointer: coarse), (max-width: 650px)").matches;
+    $("prompt").innerHTML = mobile
+      ? "Нажми <b>💬</b>, чтобы поговорить"
+      : "Нажми <b>E</b> или кликни, чтобы поговорить";
+  }
+
   function showToast(text) {
     const toast = $("toast");
     toast.textContent = text;
@@ -638,6 +656,24 @@
     gain.gain.exponentialRampToValueAtTime(.001, now + .52);
     osc.start(now);
     osc.stop(now + .55);
+  }
+
+  function playStep() {
+    if (!soundEnabled) return;
+    audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
+    if (audioContext.state === "suspended") audioContext.resume();
+    const now = audioContext.currentTime;
+    const osc = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(105, now);
+    osc.frequency.exponentialRampToValueAtTime(58, now + .07);
+    gain.gain.setValueAtTime(.045, now);
+    gain.gain.exponentialRampToValueAtTime(.001, now + .09);
+    osc.connect(gain);
+    gain.connect(audioContext.destination);
+    osc.start(now);
+    osc.stop(now + .1);
   }
 
   function toggleSound() {
@@ -690,6 +726,7 @@
     requestAnimationFrame(animate);
     const delta = Math.min(clock.getDelta(), .04);
     updateMovement(delta);
+    $("mobileControls").classList.toggle("hidden", mode !== "playing");
     updateCamera();
     npcs.forEach((npc, i) => {
       const distance = npc.position.distanceTo(hero.position);
@@ -714,6 +751,7 @@
   $("quizCheck").onclick = checkQuiz;
   $("finalButton").onclick = handleFinalButton;
   $("hudSound").onclick = toggleSound;
+  $("mobileTalk").onclick = tryTalk;
 
   window.addEventListener("keydown", (ev) => {
     keys[ev.code] = true;
@@ -749,12 +787,52 @@
     canvas.releasePointerCapture(ev.pointerId);
   });
 
+  const joystick = $("joystick");
+  const joystickKnob = $("joystickKnob");
+  function updateJoystick(ev) {
+    const rect = joystick.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    const maxDistance = rect.width * .34;
+    let dx = ev.clientX - centerX;
+    let dy = ev.clientY - centerY;
+    const distance = Math.hypot(dx, dy);
+    if (distance > maxDistance) {
+      dx = dx / distance * maxDistance;
+      dy = dy / distance * maxDistance;
+    }
+    joystickX = dx / maxDistance;
+    joystickY = dy / maxDistance;
+    joystickKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+  }
+  function resetJoystick() {
+    joystickX = 0;
+    joystickY = 0;
+    joystickPointer = null;
+    joystickKnob.style.transform = "translate(0, 0)";
+  }
+  joystick.addEventListener("pointerdown", (ev) => {
+    if (mode !== "playing") return;
+    joystickPointer = ev.pointerId;
+    joystick.setPointerCapture(ev.pointerId);
+    updateJoystick(ev);
+  });
+  joystick.addEventListener("pointermove", (ev) => {
+    if (joystickPointer === ev.pointerId) updateJoystick(ev);
+  });
+  joystick.addEventListener("pointerup", (ev) => {
+    if (joystickPointer === ev.pointerId) resetJoystick();
+  });
+  joystick.addEventListener("pointercancel", resetJoystick);
+
   window.addEventListener("resize", () => {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
+    updatePromptText();
   });
 
+  updatePromptText();
   createWorld();
   updateCamera();
   animate();
